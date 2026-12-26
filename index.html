@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-store">
+  <title>学习任务清单</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --primary: #3b5bdb;
+      --primary-hover: #2f4bc0;
+      --danger: #e03131;
+      --done: #9ca3af;
+      --shadow: 0 10px 30px rgba(31, 41, 55, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 48px 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 640px;
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 32px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .form {
+      display: flex;
+      gap: 10px;
+    }
+
+    #task-input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      font-size: 15px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    #task-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.12);
+    }
+
+    .add-btn {
+      padding: 12px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--primary);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    .add-btn:hover { background: var(--primary-hover); }
+
+    .hint {
+      min-height: 20px;
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--danger);
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 12px 0 8px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .clear-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .clear-btn:hover { color: var(--danger); }
+    .clear-btn[hidden] { display: none; }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    li:last-child { border-bottom: none; }
+
+    .task-check {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .task-name {
+      flex: 1;
+      font-size: 15px;
+      line-height: 1.5;
+      word-break: break-word;
+      cursor: pointer;
+    }
+
+    li.completed .task-name {
+      color: var(--done);
+      text-decoration: line-through;
+    }
+
+    .delete-btn {
+      flex: none;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .delete-btn:hover {
+      color: var(--danger);
+      background: rgba(224, 49, 49, 0.08);
+    }
+
+    .empty {
+      padding: 36px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>学习任务清单</h1>
+    <p class="subtitle">记录今天要学的内容，进度自动保存在本机浏览器。</p>
+
+    <form id="task-form" class="form" novalidate>
+      <input id="task-input" type="text" maxlength="200" placeholder="输入任务名称，例如：复习第 3 章" autocomplete="off">
+      <button type="submit" class="add-btn">添加任务</button>
+    </form>
+    <p id="hint" class="hint" role="alert"></p>
+
+    <div class="meta">
+      <span id="summary">共 0 项 · 已完成 0 项</span>
+      <button id="clear-completed" type="button" class="clear-btn" hidden>清除已完成</button>
+    </div>
+
+    <ul id="task-list"></ul>
+    <p id="empty" class="empty">还没有任务，添加第一项开始吧。</p>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'study_task_list_v1';
+      var form = document.getElementById('task-form');
+      var input = document.getElementById('task-input');
+      var hint = document.getElementById('hint');
+      var list = document.getElementById('task-list');
+      var summary = document.getElementById('summary');
+      var empty = document.getElementById('empty');
+      var clearCompleted = document.getElementById('clear-completed');
+
+      var seq = 0;
+      function makeId() {
+        seq += 1;
+        return 't' + Date.now().toString(36) + '_' + seq;
+      }
+
+      function normalizeTask(item) {
+        if (typeof item === 'string') {
+          return item.trim() ? { id: makeId(), name: item.trim(), completed: false } : null;
+        }
+        if (!item || typeof item.name !== 'string' || !item.name.trim()) return null;
+        return {
+          id: typeof item.id === 'string' ? item.id : makeId(),
+          name: item.name,
+          completed: item.completed === true || item.completed === 1 || item.completed === 'true'
+        };
+      }
+
+      function loadTasks() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(parsed)) return [];
+          return parsed.map(normalizeTask).filter(Boolean);
+        } catch (err) {
+          return [];
+        }
+      }
+
+      var tasks = loadTasks();
+
+      function saveTasks() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+          hint.textContent = '';
+        } catch (err) {
+          hint.textContent = '保存失败：浏览器存储不可用。';
+        }
+      }
+
+      function findTask(id) {
+        for (var i = 0; i < tasks.length; i++) {
+          if (tasks[i].id === id) return tasks[i];
+        }
+        return null;
+      }
+
+      function updateSummary() {
+        var doneCount = tasks.filter(function (t) { return t.completed; }).length;
+        summary.textContent = '共 ' + tasks.length + ' 项 · 已完成 ' + doneCount + ' 项';
+        empty.hidden = tasks.length > 0;
+        clearCompleted.hidden = doneCount === 0;
+      }
+
+      function render() {
+        list.textContent = '';
+        tasks.forEach(function (task) {
+          var li = document.createElement('li');
+          li.setAttribute('data-id', task.id);
+          if (task.completed) li.className = 'completed';
+
+          var checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.className = 'task-check';
+          checkbox.checked = task.completed;
+          checkbox.setAttribute('aria-label', '标记完成：' + task.name);
+
+          var name = document.createElement('span');
+          name.className = 'task-name';
+          name.textContent = task.name;
+
+          var del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'delete-btn';
+          del.textContent = '删除';
+          del.setAttribute('aria-label', '删除：' + task.name);
+
+          li.appendChild(checkbox);
+          li.appendChild(name);
+          li.appendChild(del);
+          list.appendChild(li);
+        });
+        updateSummary();
+      }
+
+      // 刷新后由浏览器恢复表单状态时，重新以 localStorage 中的状态为准
+      function syncChecksFromState() {
+        var items = list.querySelectorAll('li[data-id]');
+        for (var i = 0; i < items.length; i++) {
+          var li = items[i];
+          var task = findTask(li.getAttribute('data-id'));
+          var cb = li.querySelector('.task-check');
+          if (task && cb) {
+            cb.checked = task.completed;
+            li.className = task.completed ? 'completed' : '';
+          }
+        }
+        updateSummary();
+      }
+
+      list.addEventListener('change', function (event) {
+        if (!event.target.classList.contains('task-check')) return;
+        var li = event.target.closest('li[data-id]');
+        var task = li && findTask(li.getAttribute('data-id'));
+        if (!task) return;
+        task.completed = event.target.checked;
+        li.className = task.completed ? 'completed' : '';
+        updateSummary();
+        saveTasks();
+      });
+
+      list.addEventListener('click', function (event) {
+        var li = event.target.closest('li[data-id]');
+        if (!li) return;
+        var task = findTask(li.getAttribute('data-id'));
+        if (!task) return;
+
+        if (event.target.classList.contains('task-name')) {
+          task.completed = !task.completed;
+          li.className = task.completed ? 'completed' : '';
+          var cb = li.querySelector('.task-check');
+          if (cb) cb.checked = task.completed;
+          updateSummary();
+          saveTasks();
+        } else if (event.target.classList.contains('delete-btn')) {
+          tasks = tasks.filter(function (t) { return t.id !== task.id; });
+          saveTasks();
+          render();
+        }
+      });
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var name = input.value.trim();
+        if (!name) {
+          hint.textContent = '请输入任务名称后再添加。';
+          input.focus();
+          return;
+        }
+        tasks.push({ id: makeId(), name: name, completed: false });
+        saveTasks();
+        input.value = '';
+        render();
+        input.focus();
+      });
+
+      input.addEventListener('input', function () {
+        if (input.value.trim()) hint.textContent = '';
+      });
+
+      clearCompleted.addEventListener('click', function () {
+        tasks = tasks.filter(function (t) { return !t.completed; });
+        saveTasks();
+        render();
+      });
+
+      window.addEventListener('pageshow', syncChecksFromState);
+      window.addEventListener('load', syncChecksFromState);
+      window.addEventListener('pagehide', saveTasks);
+      window.addEventListener('beforeunload', saveTasks);
+
+      render();
+      setTimeout(syncChecksFromState, 0);
+    })();
+  </script>
+</body>
+</html>
