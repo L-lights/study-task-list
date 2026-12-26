@@ -7,16 +7,19 @@
   <title>学习任务清单</title>
   <style>
     :root {
-      --bg: #f4f6fb;
+      --bg-1: #eef2ff;
+      --bg-2: #f8fafc;
       --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --line: #e5e7eb;
-      --primary: #3b5bdb;
-      --primary-hover: #2f4bc0;
-      --danger: #e03131;
-      --done: #9ca3af;
-      --shadow: 0 10px 30px rgba(31, 41, 55, 0.08);
+      --text: #182033;
+      --muted: #7b869b;
+      --line: #e9edf5;
+      --primary: #4f46e5;
+      --primary-2: #7c3aed;
+      --primary-hover: #4338ca;
+      --danger: #e5484d;
+      --done: #a6b0c2;
+      --soft: #f5f6ff;
+      --shadow: 0 24px 60px rgba(46, 51, 112, 0.10), 0 4px 14px rgba(46, 51, 112, 0.05);
     }
 
     * { box-sizing: border-box; }
@@ -24,124 +27,307 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: var(--bg);
+      background:
+        radial-gradient(900px 520px at 12% -10%, rgba(124, 58, 237, 0.12), transparent 62%),
+        radial-gradient(760px 480px at 92% 8%, rgba(79, 70, 229, 0.12), transparent 60%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2) 62%);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
       display: flex;
       justify-content: center;
-      padding: 48px 16px;
+      align-items: flex-start;
+      padding: 52px 16px 40px;
     }
 
     .app {
       width: 100%;
-      max-width: 640px;
+      max-width: 620px;
       background: var(--card);
-      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 24px;
       box-shadow: var(--shadow);
-      padding: 32px;
+      overflow: hidden;
+    }
+
+    /* 顶部 banner */
+    .hero {
+      position: relative;
+      padding: 30px 32px 26px;
+      background: linear-gradient(125deg, #4f46e5 0%, #6d4be8 55%, #8b5cf6 100%);
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      right: -70px;
+      top: -130px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.11);
+      pointer-events: none;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      flex: none;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: grid;
+      place-items: center;
     }
 
     h1 {
-      margin: 0 0 6px;
-      font-size: 26px;
+      margin: 0;
+      font-size: 23px;
+      font-weight: 700;
       letter-spacing: -0.02em;
     }
 
     .subtitle {
-      margin: 0 0 24px;
-      color: var(--muted);
-      font-size: 14px;
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.78);
     }
+
+    .progress-wrap {
+      margin-top: 22px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 8px;
+    }
+
+    .progress-label strong {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .progress-track {
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 99px;
+      background: #fff;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 主体 */
+    .body { padding: 26px 32px 28px; }
 
     .form {
       display: flex;
       gap: 10px;
     }
 
-    #task-input {
+    .input-wrap {
+      position: relative;
       flex: 1;
       min-width: 0;
-      padding: 12px 14px;
-      font-size: 15px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
     }
 
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #a3adc2;
+      pointer-events: none;
+      display: flex;
+    }
+
+    #task-input {
+      width: 100%;
+      padding: 13px 14px 13px 42px;
+      font: inherit;
+      font-size: 15px;
+      color: var(--text);
+      background: #fbfcff;
+      border: 1px solid #dfe4f0;
+      border-radius: 13px;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+    }
+
+    #task-input::placeholder { color: #a8b2c6; }
+
     #task-input:focus {
+      background: #fff;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.12);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.11);
+    }
+
+    #task-input.invalid {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 4px rgba(229, 72, 77, 0.10);
     }
 
     .add-btn {
-      padding: 12px 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 20px;
+      min-height: 48px;
+      font: inherit;
       font-size: 15px;
       font-weight: 600;
       color: #fff;
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
       border: none;
-      border-radius: 10px;
+      border-radius: 13px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.15s;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.24);
+      transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
     }
 
-    .add-btn:hover { background: var(--primary-hover); }
+    .add-btn:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+      box-shadow: 0 9px 20px rgba(79, 70, 229, 0.30);
+    }
+
+    .add-btn:active { transform: translateY(0); }
 
     .hint {
       min-height: 20px;
-      margin: 8px 0 0;
+      margin: 9px 0 0;
       font-size: 13px;
       color: var(--danger);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      transform: translateY(-3px);
+      transition: opacity 0.18s, transform 0.18s;
     }
+
+    .hint.show { opacity: 1; transform: translateY(0); }
 
     .meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 12px 0 8px;
+      margin: 14px 0 12px;
       padding-top: 16px;
       border-top: 1px solid var(--line);
       font-size: 13px;
       color: var(--muted);
     }
 
+    .meta-count b { color: var(--text); font-weight: 600; }
+
     .clear-btn {
       background: none;
       border: none;
       color: var(--muted);
+      font: inherit;
       font-size: 13px;
       cursor: pointer;
-      padding: 4px 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: color 0.15s, background 0.15s;
     }
 
-    .clear-btn:hover { color: var(--danger); }
+    .clear-btn:hover { color: var(--danger); background: rgba(229, 72, 77, 0.08); }
     .clear-btn[hidden] { display: none; }
 
     ul {
       list-style: none;
       margin: 0;
       padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     li {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 12px 8px;
-      border-bottom: 1px solid var(--line);
+      padding: 12px 12px 12px 14px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      transition: border-color 0.18s, box-shadow 0.18s, background 0.18s, transform 0.18s;
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    li:last-child { border-bottom: none; }
+    li:hover {
+      border-color: #d6dcf5;
+      box-shadow: 0 4px 14px rgba(46, 51, 112, 0.06);
+      transform: translateY(-1px);
+    }
+
+    li.completed {
+      background: #fafbfe;
+      border-color: #eef1f7;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .task-check {
-      width: 18px;
-      height: 18px;
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
       flex: none;
-      accent-color: var(--primary);
+      margin: 0;
+      border: 1.8px solid #cbd3e4;
+      border-radius: 7px;
+      background: #fff;
       cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: border-color 0.16s, background 0.16s, transform 0.16s;
     }
+
+    .task-check:hover { border-color: var(--primary); }
+
+    .task-check:checked {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      border-color: transparent;
+    }
+
+    .task-check:checked::after {
+      content: "";
+      width: 10px;
+      height: 6px;
+      border-left: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+
+    .task-check:active { transform: scale(0.92); }
 
     .task-name {
       flex: 1;
@@ -149,55 +335,133 @@
       line-height: 1.5;
       word-break: break-word;
       cursor: pointer;
+      transition: color 0.18s;
     }
 
     li.completed .task-name {
       color: var(--done);
       text-decoration: line-through;
+      text-decoration-color: #c5cddd;
     }
 
     .delete-btn {
       flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       background: none;
       border: none;
-      color: var(--muted);
-      font-size: 13px;
+      color: #9aa4b8;
+      font: inherit;
+      font-size: 12px;
       cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 6px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      opacity: 0.65;
+      transition: color 0.15s, background 0.15s, opacity 0.15s;
     }
+
+    li:hover .delete-btn { opacity: 1; }
 
     .delete-btn:hover {
       color: var(--danger);
-      background: rgba(224, 49, 49, 0.08);
+      background: rgba(229, 72, 77, 0.09);
     }
 
     .empty {
-      padding: 36px 0;
+      padding: 34px 16px;
       text-align: center;
       color: var(--muted);
       font-size: 14px;
+      border: 1px dashed #dfe4f0;
+      border-radius: 15px;
+      background: #fbfcff;
+    }
+
+    .empty svg { display: block; margin: 0 auto 12px; }
+
+    .empty strong {
+      display: block;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .empty[hidden] { display: none; }
+
+    .footnote {
+      margin: 18px 0 0;
+      text-align: center;
+      font-size: 12px;
+      color: #a3adc2;
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 20px 12px 28px; }
+      .hero { padding: 24px 20px 22px; }
+      .body { padding: 20px 18px 22px; }
+      h1 { font-size: 20px; }
+      .add-btn { padding: 0 15px; font-size: 14px; }
+      #task-input { font-size: 14px; }
+      .delete-btn span { display: none; }
     }
   </style>
 </head>
 <body>
   <main class="app">
-    <h1>学习任务清单</h1>
-    <p class="subtitle">记录今天要学的内容，进度自动保存在本机浏览器。</p>
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/>
+          </svg>
+        </div>
+        <div>
+          <h1>学习任务清单</h1>
+          <p class="subtitle">记录今天要学的内容，进度自动保存在本机浏览器</p>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>完成进度</span><strong id="percent">0%</strong></div>
+        <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+      </div>
+    </header>
 
-    <form id="task-form" class="form" novalidate>
-      <input id="task-input" type="text" maxlength="200" placeholder="输入任务名称，例如：复习第 3 章" autocomplete="off">
-      <button type="submit" class="add-btn">添加任务</button>
-    </form>
-    <p id="hint" class="hint" role="alert"></p>
+    <div class="body">
+      <form id="task-form" class="form" novalidate>
+        <div class="input-wrap">
+          <span class="input-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+          </span>
+          <input id="task-input" type="text" maxlength="200" placeholder="输入任务名称，例如：复习第 3 章" autocomplete="off" aria-label="任务名称">
+        </div>
+        <button type="submit" class="add-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          添加任务
+        </button>
+      </form>
+      <p id="hint" class="hint" role="alert"></p>
 
-    <div class="meta">
-      <span id="summary">共 0 项 · 已完成 0 项</span>
-      <button id="clear-completed" type="button" class="clear-btn" hidden>清除已完成</button>
+      <div class="meta">
+        <span id="summary" class="meta-count">共 <b>0</b> 项 · 已完成 <b>0</b> 项</span>
+        <button id="clear-completed" type="button" class="clear-btn" hidden>清除已完成</button>
+      </div>
+
+      <ul id="task-list"></ul>
+      <div id="empty" class="empty">
+        <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="9" y="7" width="30" height="34" rx="5" fill="#eef0ff" stroke="#c9cffb" stroke-width="2"/>
+          <path d="M16 17h16M16 24h16M16 31h10" stroke="#9aa4f5" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="36" cy="36" r="8" fill="#4f46e5"/>
+          <path d="M32.5 36h7M36 32.5v7" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <strong>还没有任务</strong>
+        <span>在上方输入第一项，开始今天的学习吧</span>
+      </div>
+
+      <p class="footnote">数据仅保存在当前浏览器 · 刷新页面不会丢失</p>
     </div>
-
-    <ul id="task-list"></ul>
-    <p id="empty" class="empty">还没有任务，添加第一项开始吧。</p>
   </main>
 
   <script>
@@ -210,6 +474,8 @@
       var hint = document.getElementById('hint');
       var list = document.getElementById('task-list');
       var summary = document.getElementById('summary');
+      var percent = document.getElementById('percent');
+      var progressFill = document.getElementById('progress-fill');
       var empty = document.getElementById('empty');
       var clearCompleted = document.getElementById('clear-completed');
 
@@ -244,12 +510,18 @@
 
       var tasks = loadTasks();
 
+      function setHint(message) {
+        hint.textContent = message;
+        hint.classList.toggle('show', Boolean(message));
+        input.classList.toggle('invalid', Boolean(message));
+      }
+
       function saveTasks() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-          hint.textContent = '';
+          setHint('');
         } catch (err) {
-          hint.textContent = '保存失败：浏览器存储不可用。';
+          setHint('保存失败：浏览器存储不可用。');
         }
       }
 
@@ -262,7 +534,10 @@
 
       function updateSummary() {
         var doneCount = tasks.filter(function (t) { return t.completed; }).length;
-        summary.textContent = '共 ' + tasks.length + ' 项 · 已完成 ' + doneCount + ' 项';
+        var pct = tasks.length ? Math.round(doneCount / tasks.length * 100) : 0;
+        summary.innerHTML = '共 <b>' + tasks.length + '</b> 项 · 已完成 <b>' + doneCount + '</b> 项';
+        percent.textContent = pct + '%';
+        progressFill.style.width = pct + '%';
         empty.hidden = tasks.length > 0;
         clearCompleted.hidden = doneCount === 0;
       }
@@ -287,7 +562,7 @@
           var del = document.createElement('button');
           del.type = 'button';
           del.className = 'delete-btn';
-          del.textContent = '删除';
+          del.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg><span>删除</span>';
           del.setAttribute('aria-label', '删除：' + task.name);
 
           li.appendChild(checkbox);
@@ -337,7 +612,7 @@
           if (cb) cb.checked = task.completed;
           updateSummary();
           saveTasks();
-        } else if (event.target.classList.contains('delete-btn')) {
+        } else if (event.target.closest('.delete-btn')) {
           tasks = tasks.filter(function (t) { return t.id !== task.id; });
           saveTasks();
           render();
@@ -348,7 +623,7 @@
         event.preventDefault();
         var name = input.value.trim();
         if (!name) {
-          hint.textContent = '请输入任务名称后再添加。';
+          setHint('请输入任务名称后再添加。');
           input.focus();
           return;
         }
@@ -360,7 +635,7 @@
       });
 
       input.addEventListener('input', function () {
-        if (input.value.trim()) hint.textContent = '';
+        if (input.value.trim()) setHint('');
       });
 
       clearCompleted.addEventListener('click', function () {
